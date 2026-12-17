@@ -1,105 +1,93 @@
-# MCP Server - FastAPI Implementation
+MCP Server -- FastAPI-Implementierung
+Ein MCP-Server (Model Context Protocol), implementiert mit FastAPI und
 
-Un serveur MCP (Model Context Protocol) implémenté avec FastAPI et authentification OAuth2.
+OAuth2-Authentifizierung.
+Funktionen
+·	🔐 OAuth2-Authentifizierung über Bearer Tokens
+·	🚀 Vollständige MCP-Endpunkte (Discover, Initialize, Tools,
 
-## Fonctionnalités
+Resources, Prompts)
+·	📡 Validierung von Tokens über einen externen Introspection-Dienst
+·	🛠️ Entwicklungsmodus zum Testen ohne OAuth2
+·	🌐 CORS-Konfiguration für MCP Inspector
+Verfügbare Tools
+1.	get_current_time -- Ruft das aktuelle Datum und die Uhrzeit für
 
-- 🔐 Authentification OAuth2 Bearer token
-- 🚀 Endpoints MCP complets (discover, initialize, tools, resources, prompts)
-- 📡 Validation des tokens contre un service d'introspection externe
-- 🛠️ Mode développement pour tester sans OAuth2
-- 🌐 CORS configuré pour MCP Inspector
+eine IANA-Zeitzone ab.
+2.	add_numbers -- Addiert zwei Zahlen.
+3.	echo -- Gibt eine Nachricht unverändert zurück.
+4.	concat_strings -- Verbindet mehrere Zeichenketten mit einem
 
-## Outils disponibles
-
-1. **get_current_time** - Récupère la date/heure actuelle dans une timezone IANA
-2. **add_numbers** - Additionne deux nombres
-3. **echo** - Renvoie un message
-4. **concat_strings** - Concatène des chaînes avec séparateur optionnel
-
-## Installation locale
-
-```bash
-# Cloner le repo
+optionalen Trennzeichen.
+Lokale Installation
+# Repository klonen
 git clone https://github.com/ton-user/mcp-server-test.git
 cd mcp-server-test
 
-# Créer l'environnement virtuel
+# Virtuelle Umgebung erstellen
 python -m venv .venv
 source .venv/bin/activate  # Linux/Mac
-# ou
-.venv\Scripts\activate  # Windows
+# oder
+.venv\\Scripts\\activate  # Windows
 
-# Installer les dépendances
+# Abhängigkeiten installieren
 pip install -r requirements.txt
 
-# Configurer les variables d'environnement
+# Umgebungsvariablen konfigurieren
 cp .env.example .env
-# Éditer .env avec tes paramètres
-```
+# .env mit den eigenen Parametern bearbeiten
 
-## Lancer localement
-
-```bash
+Lokalen Server starten
 uvicorn app.main:app --reload
-```
 
-Le serveur démarre sur `http://localhost:8000`
+Der Server wird unter http://localhost:8000 gestartet.
+·	📚 Swagger-Dokumentation: http://localhost:8000/docs
+·	🔌 MCP-Endpunkt: http://localhost:8000/api/mcp
+Konfiguration
+Umgebungsvariablen
 
-- 📚 Documentation Swagger: http://localhost:8000/docs
-- 🔌 Endpoint MCP: http://localhost:8000/api/mcp
+Variable                    Beschreibung                    Beispiel
 
-## Configuration
+TOKEN_INTROSPECTION_URL   URL des                         https://oauth.example.com/introspect
 
-### Variables d'environnement
+OAuth2-Introspection-Dienstes
+INTROSPECTION_TOKEN       Token zur Authentifizierung     your_token_here
 
-| Variable | Description | Exemple |
-|----------|-------------|---------|
-| `TOKEN_INTROSPECTION_URL` | URL du service d'introspection OAuth2 | `https://oauth.example.com/introspect` |
-| `INTROSPECTION_TOKEN` | Token pour s'authentifier auprès du service | `your_token_here` |
-| `DEV_MODE` | Active le mode développement (bypass OAuth2) | `true` ou `false` |
+beim Introspection-Dienst
+DEV_MODE                  Aktiviert den Entwicklungsmodus true oder false
 
-## Mode développement
+(umgeht die OAuth2-Validierung)
+Entwicklungsmodus
+Mit DEV_MODE=true in der .env-Datei akzeptiert der Server jedes
 
-Avec `DEV_MODE=true` dans `.env`, le serveur accepte n'importe quel Bearer token sans validation.
-
-```bash
+übermittelte Bearer Token, ohne dessen Gültigkeit zu überprüfen.
 DEV_MODE=true
-```
 
-## Déploiement
-
-### Railway
-
-```bash
-# 1. Pousser le code sur GitHub
+Deployment
+Railway
+# 1. Code auf GitHub pushen
 git push origin main
 
-# 2. Créer un projet sur Railway
-# 3. Connecter ton repo GitHub
-# 4. Configurer les variables d'environnement dans Railway
-# 5. Déployer !
-```
+# 2. Ein neues Projekt auf Railway erstellen
+# 3. Das GitHub-Repository verbinden
+# 4. Umgebungsvariablen in Railway konfigurieren
+# 5. Deployment starten!
 
-Railway lira le `Procfile` pour savoir comment lancer l'app.
+Railway verwendet die Procfile, um den Startbefehl der Anwendung zu
 
-## Architecture
-
-```
+ermitteln.
+Projektstruktur
 app/
-├── main.py              # Application FastAPI
+├── main.py                 # FastAPI-Anwendung
 ├── routes/
-│   └── api.py          # Routes API
+│   └── api.py              # API-Routen
 ├── controllers/
-│   └── mcp_controller.py # Contrôleur MCP
+│   └── mcp_controller.py   # MCP-Controller
 ├── services/
-│   ├── auth_service.py  # Validation OAuth2
-│   └── mcp_service.py   # Logique MCP
+│   ├── auth_service.py     # OAuth2-Validierung
+│   └── mcp_service.py      # MCP-Geschäftslogik
 └── security/
-    ├── oauth2.py        # Schéma OAuth2
-    └── token.py         # Gestion des tokens
-```
+    ├── oauth2.py           # OAuth2-Schema
+    └── token.py            # Token-Verwaltung
 
-## License
 
-MIT
