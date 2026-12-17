@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Architecture: Backend + MCP + Copilot</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-top: 0;
+        }
+        .diagram-container {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            border: 2px solid #e0e0e0;
+        }
+        .mermaid {
+            display: flex;
+            justify-content: center;
+        }
+        .legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        .legend-item {
+            border-left: 4px solid #667eea;
+            padding-left: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        .legend-item h3 {
+            margin: 0 0 10px 0;
+            color: #667eea;
+        }
+        .legend-item p {
+            margin: 5px 0;
+            color: #666;
+            font-size: 14px;
+        }
+        .component-list {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        .component-list li {
+            margin: 5px 0;
+            color: #555;
+        }
+        code {
+            background: #fff3cd;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏗️ Architecture: Backend + MCP + Copilot</h1>
+
+        <div class="diagram-container">
+            <div class="mermaid">
+graph TB
+    subgraph Client["👤 Client Layer"]
+        Claude["Claude/Copilot<br/>(LLM)"]
+    end
+
+    subgraph MCP_Protocol["🔄 MCP Protocol Layer<br/>(JSON-RPC 2.0)"]
+        Initialize["initialize"]
+        Tools["tools/list<br/>tools/call"]
+        Resources["resources/list<br/>resources/read"]
+        Prompts["prompts/list"]
+    end
+
+    subgraph Backend["🖥️ Backend Layer<br/>(FastAPI on localhost:8000)"]
+        FastAPI["FastAPI<br/>Application"]
+        Routes["Routes<br/>/api/mcp"]
+        Controller["MCP Controller"]
+        Service["MCP Service"]
+        Auth["Auth Service<br/>(Token Bearer)"]
+    end
+
+    subgraph Tools_Impl["🛠️ Tools"]
+        T1["get_current_time"]
+        T2["add_numbers"]
+        T3["echo"]
+        T4["concat_strings"]
+    end
+
+    subgraph Resources_Impl["📄 Resources"]
+        R1["main.py"]
+        R2["api.py"]
+        R3["mcp_service.py"]
+        R4["requirements.txt"]
+    end
+
+    subgraph Prompts_Impl["💡 Prompts"]
+        P1["code_review"]
+        P2["explain_code"]
+        P3["summarize_text"]
+    end
+
+    subgraph Security["🔐 Security"]
+        CORS["CORS<br/>localhost:6274"]
+        Token["Token<br/>Bearer"]
+    end
+
+    %% Client to MCP
+    Claude -->|"Sends JSON-RPC<br/>requests"| Initialize
+    Claude -->|"Query & execute"| Tools
+    Claude -->|"Read files"| Resources
+    Claude -->|"Get prompts"| Prompts
+
+    %% MCP to Backend
+    Initialize -->|HTTP POST| Routes
+    Tools -->|HTTP POST| Routes
+    Resources -->|HTTP POST| Routes
+    Prompts -->|HTTP POST| Routes
+
+    %% Backend routing
+    Routes -->|Dispatcher| Controller
+    Controller -->|Business Logic| Service
+
+    %% Service to implementations
+    Service -->|Calls| T1
+    Service -->|Calls| T2
+    Service -->|Calls| T3
+    Service -->|Calls| T4
+
+    Service -->|Reads from| R1
+    Service -->|Reads from| R2
+    Service -->|Reads from| R3
+    Service -->|Reads from| R4
+
+    Service -->|Returns| P1
+    Service -->|Returns| P2
+    Service -->|Returns| P3
+
+    %% Security
+    Routes -->|Validates| Auth
+    Auth -->|Checks| Token
+    FastAPI -->|Applies| CORS
+
+    %% Styling
+    classDef client fill:#4CAF50,stroke:#2E7D32,color:#fff
+    classDef protocol fill:#2196F3,stroke:#1565C0,color:#fff
+    classDef backend fill:#FF9800,stroke:#E65100,color:#fff
+    classDef tools fill:#9C27B0,stroke:#6A1B9A,color:#fff
+    classDef resources fill:#00BCD4,stroke:#00838F,color:#fff
+    classDef prompts fill:#E91E63,stroke:#880E4F,color:#fff
+    classDef security fill:#F44336,stroke:#C62828,color:#fff
+
+    class Claude client
+    class Initialize,Tools,Resources,Prompts protocol
+    class FastAPI,Routes,Controller,Service,Auth backend
+    class T1,T2,T3,T4 tools
+    class R1,R2,R3,R4 resources
+    class P1,P2,P3 prompts
+    class CORS,Token security
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <h3>👤 Client Layer</h3>
+                <p><strong>Claude/Copilot (LLM)</strong></p>
+                <p>L'IA client qui initie les requêtes JSON-RPC au serveur MCP pour accéder aux outils, ressources et prompts.</p>
+            </div>
+
+            <div class="legend-item">
+                <h3>🔄 MCP Protocol Layer</h3>
+                <p><strong>Model Context Protocol (JSON-RPC 2.0)</strong></p>
+                <p>Protocole standardisé de communication entre Claude et le backend:</p>
+                <ul class="component-list">
+                    <li><code>initialize</code> - Établit la session</li>
+                    <li><code>tools/list</code> - Liste des outils disponibles</li>
+                    <li><code>tools/call</code> - Exécute un outil</li>
+                    <li><code>resources/list</code> - Liste les ressources</li>
+                    <li><code>resources/read</code> - Lit une ressource</li>
+                    <li><code>prompts/list</code> - Liste les prompts</li>
+                </ul>
+            </div>
+
+            <div class="legend-item">
+                <h3>🖥️ Backend Layer</h3>
+                <p><strong>FastAPI Server (localhost:8000)</strong></p>
+                <p>Reçoit les requêtes HTTP POST sur <code>/api/mcp</code> et les traite:</p>
+                <ul class="component-list">
+                    <li><strong>Routes</strong> - Dispatcher les requêtes</li>
+                    <li><strong>Controller</strong> - Logique de traitement</li>
+                    <li><strong>Service</strong> - Exécution des outils et ressources</li>
+                    <li><strong>Auth Service</strong> - Validation des tokens Bearer</li>
+                </ul>
+            </div>
+
+            <div class="legend-item">
+                <h3>🛠️ Tools (4)</h3>
+                <p>Fonctionnalités exposées que Claude peut appeler:</p>
+                <ul class="component-list">
+                    <li><code>get_current_time</code> - Heure actuelle en fuseau horaire</li>
+                    <li><code>add_numbers</code> - Additionne deux nombres</li>
+                    <li><code>echo</code> - Retourne un message</li>
+                    <li><code>concat_strings</code> - Concatène des chaînes</li>
+                </ul>
+            </div>
+
+            <div class="legend-item">
+                <h3>📄 Resources (4)</h3>
+                <p>Fichiers accessibles en lecture par Claude:</p>
+                <ul class="component-list">
+                    <li><code>main.py</code> - Entrée FastAPI</li>
+                    <li><code>api.py</code> - Routes de l'API</li>
+                    <li><code>mcp_service.py</code> - Logique MCP</li>
+                    <li><code>requirements.txt</code> - Dépendances Python</li>
+                </ul>
+            </div>
+
+            <div class="legend-item">
+                <h3>💡 Prompts (3)</h3>
+                <p>Templates de prompts que Claude peut utiliser:</p>
+                <ul class="component-list">
+                    <li><code>code_review</code> - Analyser la qualité du code</li>
+                    <li><code>explain_code</code> - Expliquer du code</li>
+                    <li><code>summarize_text</code> - Résumer un texte</li>
+                </ul>
+            </div>
+
+            <div class="legend-item">
+                <h3>🔐 Security</h3>
+                <p><strong>Token Bearer Authentication</strong></p>
+                <p>Toutes les requêtes sont validées avec un token <code>INTROSPECTION_TOKEN</code>.</p>
+                <p><strong>CORS Configuration</strong></p>
+                <p>Autorise <code>localhost:6274</code> pour MCP Inspector.</p>
+            </div>
+
+            <div class="legend-item">
+                <h3>⚡ Flow Exemple</h3>
+                <p><strong>1.</strong> Claude envoie une requête JSON-RPC au backend</p>
+                <p><strong>2.</strong> FastAPI valide le token Bearer</p>
+                <p><strong>3.</strong> Le Controller dispatcher la requête</p>
+                <p><strong>4.</strong> Le Service exécute la logique (tool call, resource read, etc.)</p>
+                <p><strong>5.</strong> Le résultat est retourné au format JSON-RPC</p>
+                <p><strong>6.</strong> Claude traite la réponse et continue le workflow</p>
+            </div>
+
+            <div class="legend-item">
+                <h3>📊 Statistiques</h3>
+                <p><strong>Outils:</strong> 4 disponibles (paginés par 5)</p>
+                <p><strong>Ressources:</strong> 4 disponibles (paginées par 2)</p>
+                <p><strong>Prompts:</strong> 3 disponibles (paginés par 2)</p>
+                <p><strong>Cache:</strong> Tools/Resources: 5min, Prompts: 10min</p>
+                <p><strong>Taille max ressource:</strong> 1 Mo</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

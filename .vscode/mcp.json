@@ -1,0 +1,12 @@
+{
+    "servers": {
+        "s1": {
+            "url": "http://localhost:8000/api/mcp",
+            "description": "Local development server",
+            "type": "http",
+            "headers": {
+                "Authorization": "Bearer ${env:INTROSPECTION_TOKEN}"
+            }
+        }
+    }
+}
