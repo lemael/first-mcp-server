@@ -1,116 +1,151 @@
-# MCP Server - FastAPI Implementation
+# MCP Server – FastAPI-Implementierung
 
-Un serveur MCP (Model Context Protocol) implémenté avec FastAPI et authentification OAuth2.
+Ein MCP-Server (Model Context Protocol), implementiert mit FastAPI und OAuth2-Authentifizierung.
 
-## Fonctionnalités
+## Funktionen
 
-- 🔐 Authentification OAuth2 Bearer token
-- 🚀 Endpoints MCP complets (discover, initialize, tools, resources, prompts)
-- 📡 Validation des tokens contre un service d'introspection externe
-- 🛠️ Mode développement pour tester sans OAuth2
-- 🌐 CORS configuré pour MCP Inspector
+- 🔐 OAuth2-Authentifizierung über Bearer Tokens
+- 🚀 Vollständige MCP-Endpunkte (Discover, Initialize, Tools, Resources, Prompts)
+- 📡 Validierung von Tokens über einen externen Introspection-Dienst
+- 🛠️ Entwicklungsmodus zum Testen ohne OAuth2
+- 🌐 CORS-Konfiguration für MCP Inspector
+- 📒 Buchungs-Tools, die die REST-API des Projekts *buchhaltung-fuer-alle* aufrufen
 
-## Outils disponibles
+## Verfügbare Tools
 
-1. **get_current_time** - Récupère la date/heure actuelle dans une timezone IANA
-2. **add_numbers** - Additionne deux nombres
-3. **echo** - Renvoie un message
-4. **concat_strings** - Concatène des chaînes avec séparateur optionnel
+### Demo-Tools
 
-## Installation locale
+1. **get_current_time** – Ruft das aktuelle Datum und die Uhrzeit für eine IANA-Zeitzone ab.
+2. **add_numbers** – Addiert zwei Zahlen.
+3. **echo** – Gibt eine Nachricht unverändert zurück.
+4. **concat_strings** – Verbindet mehrere Zeichenketten mit einem optionalen Trennzeichen.
+
+### Buchungs-Tools
+
+Diese Tools leiten die Anfragen an das Django-Backend von *buchhaltung-fuer-alle* weiter
+(Variable `BUCHUNG_API_URL`). Die Geschäftsregeln bleiben im Backend.
+
+5. **list_kategorien** – Listet alle Kategorien (`id`, `name`) auf.
+6. **list_buchungen** – Listet die Buchungen auf, optional gefiltert nach `kategorie`,
+   `typ` (`Einnahme`/`Ausgabe`) und Zeitraum (`von`, `bis`, Format `YYYY-MM-DD`).
+7. **add_buchung** – Legt eine Buchung an (`beschreibung`, `betrag`, `typ`, `kategorie`, `datum`).
+   Der Betrag wird immer positiv übergeben; eine `Ausgabe` wird – wie im Frontend – negativ gespeichert.
+
+## Lokale Installation
 
 ```bash
-# Cloner le repo
-git clone https://github.com/ton-user/mcp-server-test.git
-cd mcp-server-test
+# Repository klonen
+git clone https://github.com/lemael/first-mcp-server.git
+cd first-mcp-server
 
-# Créer l'environnement virtuel
+# Virtuelle Umgebung erstellen
 python -m venv .venv
 source .venv/bin/activate  # Linux/Mac
-# ou
+# oder
 .venv\Scripts\activate  # Windows
 
-# Installer les dépendances
+# Abhängigkeiten installieren
 pip install -r requirements.txt
 
-# Configurer les variables d'environnement
+# Umgebungsvariablen konfigurieren
 cp .env.example .env
-# Éditer .env avec tes paramètres
+# .env mit den eigenen Parametern bearbeiten
 ```
 
-## Lancer localement
+## Lokalen Server starten
 
 ```bash
 uvicorn app.main:app --reload
 ```
 
-Le serveur démarre sur `http://localhost:8000`
+Der Server wird unter `http://localhost:8000` gestartet.
 
-- 📚 Documentation Swagger: http://localhost:8000/docs
-- 🔌 Endpoint MCP: http://localhost:8000/api/mcp
+- 📚 Swagger-Dokumentation: http://localhost:8000/docs
+- 🔌 MCP-Endpunkt: http://localhost:8000/api/mcp
 
-## Configuration
+## Tests
 
-### Variables d'environnement
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
 
-| Variable | Description | Exemple |
-|----------|-------------|---------|
-| `TOKEN_INTROSPECTION_URL` | URL du service d'introspection OAuth2 | `https://oauth.example.com/introspect` |
-| `INTROSPECTION_TOKEN` | Token pour s'authentifier auprès du service | `your_token_here` |
-| `DEV_MODE` | Active le mode développement (bypass OAuth2) | `true` ou `false` |
+Die Tests laufen ohne Netzwerk: das Buchungs-Backend wird simuliert.
+Sie werden bei jedem Push und Pull Request automatisch über GitHub Actions ausgeführt.
 
-## Mode développement
+## Konfiguration
 
-Avec `DEV_MODE=true` dans `.env`, le serveur accepte n'importe quel Bearer token sans validation.
+### Umgebungsvariablen
+
+| Variable | Beschreibung | Beispiel |
+|----------|--------------|----------|
+| `TOKEN_INTROSPECTION_URL` | URL des OAuth2-Introspection-Dienstes | `https://oauth.example.com/introspect` |
+| `INTROSPECTION_TOKEN` | Token zur Authentifizierung beim Introspection-Dienst | `your_token_here` |
+| `DEV_MODE` | Aktiviert den Entwicklungsmodus (umgeht die OAuth2-Validierung) | `true` oder `false` |
+| `BUCHUNG_API_URL` | Basis-URL des Backends *buchhaltung-fuer-alle*, **ohne** `/api` | `https://backend-production-e186.up.railway.app` |
+
+### Entwicklungsmodus
+
+Mit `DEV_MODE=true` in der `.env`-Datei akzeptiert der Server jedes übermittelte Bearer Token,
+ohne dessen Gültigkeit zu überprüfen. **In Produktion immer `DEV_MODE=false` setzen.**
 
 ```bash
 DEV_MODE=true
 ```
 
-## Déploiement
+### Sicherheit des Buchungs-Backends
+
+Das Django-Backend hat derzeit weder Authentifizierung noch Berechtigungen: jeder, der die URL kennt,
+kann Buchungen lesen, anlegen, ändern oder löschen. Das Senden eines Tokens an das Backend ist in
+`app/services/mcp/tools/buchung_api.py` deshalb vorerst auskommentiert. Sobald Django
+`TokenAuthentication` + `IsAuthenticated` verwendet, dort wieder aktivieren und `BUCHUNG_API_TOKEN` setzen.
+
+## Deployment
 
 ### Railway
 
 ```bash
-# 1. Pousser le code sur GitHub
+# 1. Code auf GitHub pushen
 git push origin main
 
-# 2. Créer un projet sur Railway
-# 3. Connecter ton repo GitHub
-# 4. Configurer les variables d'environnement dans Railway
-# 5. Déployer !
+# 2. Ein neues Projekt auf Railway erstellen
+# 3. Das GitHub-Repository verbinden
+# 4. Umgebungsvariablen in Railway konfigurieren
+# 5. Deployment starten!
 ```
 
-Railway lira le `Procfile` pour savoir comment lancer l'app.
+Railway verwendet die `Procfile`, um den Startbefehl der Anwendung zu ermitteln.
 
-## Architecture
+## Projektstruktur
 
 ```
 app/
-├── main.py              # Application FastAPI
+├── main.py                     # FastAPI-Anwendung
 ├── routes/
-│   └── api.py          # Routes API
+│   └── api.py                  # API-Routen
 ├── controllers/
-│   └── mcp_controller.py # Contrôleur MCP
+│   └── mcp_controller.py       # MCP-Controller
 ├── services/
-│   ├── auth_service.py  # Validation OAuth2
-│   └── mcp/             # Logique MCP
-│       ├── server.py        # server/discover, initialize
-│       ├── errors.py        # Exceptions communes
-│       ├── pagination.py    # Curseurs des méthodes */list
-│       ├── resources.py     # resources/list, resources/read
-│       ├── prompts.py       # prompts/list
+│   ├── auth_service.py         # OAuth2-Validierung
+│   └── mcp/                    # MCP-Geschäftslogik
+│       ├── server.py           # server/discover, initialize
+│       ├── errors.py           # Gemeinsame Exceptions
+│       ├── pagination.py       # Cursor für die */list-Methoden
+│       ├── resources.py        # resources/list, resources/read
+│       ├── prompts.py          # prompts/list
 │       └── tools/
-│           ├── __init__.py      # Registre : tools/list, tools/call
-│           ├── validation.py    # Validation des arguments
-│           ├── basic.py         # Outils de démo
-│           ├── buchung.py       # Outils Buchung
-│           └── buchung_api.py   # Client HTTP du backend Buchung
+│           ├── __init__.py     # Registry: tools/list, tools/call
+│           ├── validation.py   # Validierung der Argumente
+│           ├── basic.py        # Demo-Tools
+│           ├── buchung.py      # Buchungs-Tools
+│           └── buchung_api.py  # HTTP-Client für das Buchungs-Backend
 └── security/
-    ├── oauth2.py        # Schéma OAuth2
-    └── token.py         # Gestion des tokens
+    ├── oauth2.py               # OAuth2-Schema
+    └── token.py                # Token-Verwaltung
+tests/                          # pytest-Tests
 ```
 
-## License
+### Neue Tools hinzufügen
 
-MIT
+Ein Modul in `app/services/mcp/tools/` mit einer Liste `TOOLS` und einem Dictionary
+`IMPLEMENTATIONS` anlegen und es in `TOOL_MODULES` in `tools/__init__.py` eintragen.
