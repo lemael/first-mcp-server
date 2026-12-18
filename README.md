@@ -94,7 +94,18 @@ app/
 │   └── mcp_controller.py # Contrôleur MCP
 ├── services/
 │   ├── auth_service.py  # Validation OAuth2
-│   └── mcp_service.py   # Logique MCP
+│   └── mcp/             # Logique MCP
+│       ├── server.py        # server/discover, initialize
+│       ├── errors.py        # Exceptions communes
+│       ├── pagination.py    # Curseurs des méthodes */list
+│       ├── resources.py     # resources/list, resources/read
+│       ├── prompts.py       # prompts/list
+│       └── tools/
+│           ├── __init__.py      # Registre : tools/list, tools/call
+│           ├── validation.py    # Validation des arguments
+│           ├── basic.py         # Outils de démo
+│           ├── buchung.py       # Outils Buchung
+│           └── buchung_api.py   # Client HTTP du backend Buchung
 └── security/
     ├── oauth2.py        # Schéma OAuth2
     └── token.py         # Gestion des tokens

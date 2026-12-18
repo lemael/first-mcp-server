@@ -3,8 +3,9 @@ import logging
 
 from fastapi import Request
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 
-from app.services.mcp_service import (
+from app.services.mcp import (
     InternalError,
     InvalidParamsError,
     call_tool,
@@ -65,7 +66,8 @@ async def handle_tools_list(request_id, params: dict) -> dict:
 
 async def handle_tools_call(request_id, params: dict) -> dict:
     try:
-        return success_response(request_id, call_tool(params))
+        # Thread séparé : les outils Buchung font des appels HTTP bloquants.
+        return success_response(request_id, await run_in_threadpool(call_tool, params))
     except InvalidParamsError as exc:
         return error_response(request_id, -32602, str(exc))
 
