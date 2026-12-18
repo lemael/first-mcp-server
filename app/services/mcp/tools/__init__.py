@@ -23,8 +23,8 @@ TOOL_IMPLEMENTATIONS = {
     for name, function in module.IMPLEMENTATIONS.items()
 }
 
-# Nombre d'outils par page (petit pour voir la pagination en action).
-TOOLS_PAGE_SIZE = 5
+# Nombre d'outils par page : assez grand pour tout renvoyer en une page.
+TOOLS_PAGE_SIZE = 20
 
 # Durée pendant laquelle le client peut garder la liste en cache.
 TOOLS_TTL_MS = 300_000  # 5 minutes

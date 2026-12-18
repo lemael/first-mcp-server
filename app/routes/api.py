@@ -36,7 +36,7 @@ MCP_EXAMPLES = {
     "tools/list": {
         "summary": "tools/list",
         "description": "Liste les outils exposés par le serveur.",
-        "value": {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {"cursor": "b2Zmc2V0OjI="}},
+        "value": {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}},
     },
     "tools/call add_numbers": {
         "summary": "tools/call (add_numbers)",
